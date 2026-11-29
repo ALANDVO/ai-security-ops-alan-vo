@@ -146,17 +146,20 @@ async def handle_oidc_callback(code: str, state: str, response: Response) -> Use
     config = await _get_oidc_config()
 
     async with httpx.AsyncClient(timeout=15) as client:
-        token_resp = await client.post(
-            config["token_endpoint"],
-            data={
-                "grant_type": "authorization_code",
-                "code": code,
-                "redirect_uri": settings.oidc_redirect_uri,
-                "client_id": settings.oidc_client_id,
-                "client_secret": settings.oidc_client_secret,
-                "code_verifier": stored["verifier"],
-            },
-        )
+        try:
+            token_resp = await client.post(
+                config["token_endpoint"],
+                data={
+                    "grant_type": "authorization_code",
+                    "code": code,
+                    "redirect_uri": settings.oidc_redirect_uri,
+                    "client_id": settings.oidc_client_id,
+                    "client_secret": settings.oidc_client_secret,
+                    "code_verifier": stored["verifier"],
+                },
+            )
+        except (httpx.ConnectError, httpx.TimeoutException, httpx.NetworkError) as e:
+            raise HTTPException(status_code=400, detail="Token exchange failed")
         if token_resp.status_code != 200:
             raise HTTPException(status_code=401, detail="Token exchange failed")
         tokens = token_resp.json()
@@ -164,8 +167,11 @@ async def handle_oidc_callback(code: str, state: str, response: Response) -> Use
     id_token = tokens.get("id_token", "")
     # Validate: fetch JWKS and verify signature/issuer/audience/nonce
     async with httpx.AsyncClient(timeout=10) as client:
-        jwks_resp = await client.get(config["jwks_uri"])
-        jwks = jwks_resp.json()
+        try:
+            jwks_resp = await client.get(config["jwks_uri"])
+            jwks = jwks_resp.json()
+        except (httpx.ConnectError, httpx.TimeoutException, httpx.NetworkError) as e:
+            raise HTTPException(status_code=400, detail="JWKS fetch failed")
 
     try:
         from jose import jwk, jwt as jose_jwt
