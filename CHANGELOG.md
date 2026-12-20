@@ -1,6 +1,12 @@
 # Changelog
 
+## 1.11.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.10.0 — work-in-progress checkpoint
+### Added
+- OIDC integration tests: state/PKCE rejection and token propagation verified via 4 test cases
 
 Partial code published for continued development. Known issues: STATUS.md.
 

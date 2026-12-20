@@ -39,7 +39,7 @@ Tests: `backend/tests/test_security_ops.py::TestAPI::test_health_no_auth`
 
 ### oidc-integration-test — OIDC login/callback integration test with local test IdP
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Test crosses real HTTP boundary with OIDC authorization code flow
