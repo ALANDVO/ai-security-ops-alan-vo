@@ -62,7 +62,7 @@
     {
       "id": "oidc-integration-test",
       "title": "OIDC login/callback integration test with local test IdP",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Test crosses real HTTP boundary with OIDC authorization code flow",
         "State/PKCE rejection tested",
