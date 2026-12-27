@@ -177,6 +177,19 @@ class TestAPI:
         assert data["status"] == "ok"
         assert data["service"] == "ai-security-ops"
         assert data["database"] == "connected"
+    def test_health_degraded_no_db(self, client):
+        """Health check returns degraded when database is unreachable."""
+        from unittest.mock import patch
+        with patch("app.core.database.get_db") as mock_get_db:
+            mock_get_db.side_effect = Exception("DB connection failed")
+            resp = client.get("/api/health")
+            assert resp.status_code == 200
+            data = resp.json()
+            assert data["status"] == "degraded"
+            assert data["service"] == "ai-security-ops"
+            assert data["database"] == "disconnected"
+            assert "error" in data
+
 
     def test_threats_requires_auth(self, client):
         resp = client.get("/api/threats")
